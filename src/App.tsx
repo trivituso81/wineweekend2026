@@ -1,11 +1,24 @@
+import { TopHeader } from './components/layout/TopHeader'
+import { ToastBanner } from './components/layout/ToastBanner'
+import { VenueDossierModal } from './components/modals/VenueDossierModal'
+import { LiveView } from './components/live/LiveView'
+import { PlanView } from './components/plan/PlanView'
+import { RetroView } from './components/retro/RetroView'
+import { useTripStore } from './store/useTripStore'
+
 export default function App() {
+  const activeMode = useTripStore((s) => s.activeMode)
+
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-3 p-8">
-      <p className="font-serif text-3xl font-semibold text-berry-900">Crush &amp; Compass</p>
-      <p className="text-sm text-berry-700">Santa Ynez Wine Weekend · Nov 27–29, 2026</p>
-      <p className="rounded-lg bg-parchment-100 px-3 py-1.5 text-xs text-vine-700">
-        Phase 0 scaffold ready
-      </p>
+    <div className="min-h-svh">
+      <TopHeader />
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        {activeMode === 'plan' && <PlanView />}
+        {activeMode === 'live' && <LiveView />}
+        {activeMode === 'retro' && <RetroView />}
+      </main>
+      <VenueDossierModal />
+      <ToastBanner />
     </div>
   )
 }
