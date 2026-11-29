@@ -5,7 +5,7 @@ export const LIVE_MOMENTS: LiveMoment[] = [
     key: "fri-morning",
     headline: "Friday 11/27 · 10:30 AM · Welcome to Los Alamos Base Camp!",
     venueId: "bobs-well-bread",
-    nextLabel: "Up Next: Presqu'ile Lunch + Tasting at 1:30 PM (18 min north via US-101)",
+    nextLabel: "Presqu'ile Lunch + Tasting at 1:30 PM (18 min north via US-101)",
     checklist: [
       "Pick up a weekend pastry & Pain au Levain box at Bob's Well Bread (550 Bell St) so the house has morning treats ready.",
       "Leave Los Alamos by 1:05 PM to cruise up the mile-long hilltop driveway at Presqu'ile before your 1:30 PM seating.",
@@ -16,7 +16,7 @@ export const LIVE_MOMENTS: LiveMoment[] = [
     key: "fri-presquile",
     headline: "Friday 11/27 · 1:30 PM · Presqu'ile Wine & Mezze Experience",
     venueId: "presquile",
-    nextLabel: "Up Next: Free Window (~3:45–5:45 PM) → Plenty on Bell Supper at 6:00 PM",
+    nextLabel: "Free Window (~3:45–5:45 PM) → Plenty on Bell Supper at 6:00 PM",
     checklist: [
       "6 cool-climate pours + welcome splash paired with Chef Julie Simon's family-style seasonal Mezze lunch ($75/person).",
       "Check out the 5th-floor Viewing Terrace, outdoor amphitheater, and KuneKune vineyard pigs.",

@@ -4,37 +4,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        berry: {
-          50: '#FDF6F8',
-          100: '#F9E8EE',
-          200: '#F1CEDB',
-          300: '#E2A3BC',
-          400: '#CC6D93',
-          500: '#B0436E',
-          600: '#912B54',
-          700: '#751F42',
-          800: '#5B1933',
-          900: '#421225',
-          950: '#290915',
-        },
-        parchment: {
-          50: '#FCFAF7',
-          100: '#F7F2EB',
-          200: '#EDE3D5',
-          300: '#DFCDBA',
-        },
-        vine: {
-          600: '#4A5D4E',
-          700: '#38473B',
-        },
-        oak: {
-          500: '#B87D3B',
-          600: '#966229',
+        pinot: {
+          50: '#FFF1F2',
+          100: '#FFE4E6',
+          200: '#FECDD3',
+          500: '#F43F5E',
+          600: '#E11D48',
+          700: '#BE123C',
+          800: '#9F1239',
+          900: '#881337',
+          950: '#4C0519',
         },
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'Cambria', 'Times New Roman', 'Times', 'serif'],
-        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        sans: [
+          'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Segoe UI"',
+          'Roboto',
+          'sans-serif',
+        ],
       },
     },
   },

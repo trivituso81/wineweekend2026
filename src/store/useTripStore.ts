@@ -3,17 +3,21 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import type {
   LifecycleMode,
   MemoryNote,
+  NotesSegment,
   Participant,
   PersistedTripState,
   PlanSubtab,
+  PrimaryTab,
+  QuickLogPrefill,
   SharedExpense,
   TastingLog,
+  VenueSheetTab,
 } from '../types/trip'
 
 const STORAGE_KEY = 'syv_crush_compass_v1'
 
 const DEFAULT_PARTICIPANTS: Participant[] = [
-  { id: 'all', name: 'All Guests (Group View)', leavesEarlySun: false, role: 'group' },
+  { id: 'all', name: 'All Guests', leavesEarlySun: false, role: 'group' },
   { id: 'claire', name: 'Claire', leavesEarlySun: true, role: 'guest' },
   { id: 'zach', name: 'Zach', leavesEarlySun: true, role: 'guest' },
   { id: 'debi', name: 'Debi', leavesEarlySun: false, role: 'guest' },
@@ -33,7 +37,7 @@ function safeLocalStorage() {
       try {
         localStorage.setItem(name, value)
       } catch {
-        // ignore quota / private mode errors
+        // ignore
       }
     },
     removeItem(name: string) {
@@ -55,11 +59,19 @@ interface TripStore extends PersistedTripState {
   addParticipant: (name: string, leavesEarlySun: boolean) => void
   setActiveMode: (mode: LifecycleMode) => void
   setActivePlanSubtab: (subtab: PlanSubtab) => void
+  setActiveTab: (tab: PrimaryTab) => void
+  setScheduleDay: (day: string) => void
+  setNotesSegment: (segment: NotesSegment) => void
   setActiveParticipantId: (id: string) => void
   toggleShortlist: (venueId: string) => void
   setSelectedHubId: (hubId: string) => void
   setLiveMomentKey: (key: string) => void
   setDossierVenueId: (id: string | null) => void
+  openVenueSheet: (id: string, tab?: VenueSheetTab) => void
+  closeVenueSheet: () => void
+  setActiveSheetTab: (tab: VenueSheetTab) => void
+  openQuickLog: (prefill?: QuickLogPrefill | null) => void
+  closeQuickLog: () => void
   addLog: (log: Omit<TastingLog, 'id' | 'createdAt'>) => void
   deleteLog: (id: string) => void
   addExpense: (expense: Omit<SharedExpense, 'id' | 'createdAt'>) => void
@@ -78,6 +90,9 @@ export const useTripStore = create<TripStore>()(
       participants: DEFAULT_PARTICIPANTS,
       activeMode: 'plan',
       activePlanSubtab: 'schedule',
+      activeTab: 'schedule',
+      scheduleDay: 'Fri 11/27',
+      notesSegment: 'journal',
       activeParticipantId: 'all',
       shortlistIds: [],
       selectedHubId: 'los_olivos',
@@ -86,6 +101,10 @@ export const useTripStore = create<TripStore>()(
       sharedExpenses: [],
       memoryNotes: [],
       dossierVenueId: null,
+      activeSheetVenueId: null,
+      activeSheetTab: 'overview',
+      isQuickLogOpen: false,
+      quickLogPrefill: null,
       toastMessage: null,
 
       addParticipant: (name, leavesEarlySun) => {
@@ -101,11 +120,14 @@ export const useTripStore = create<TripStore>()(
           participants: [...state.participants, participant],
           activeParticipantId: participant.id,
         }))
-        get().showToast(`Added ${trimmed} to the guest list`)
+        get().showToast(`Added ${trimmed}`)
       },
 
       setActiveMode: (mode) => set({ activeMode: mode }),
       setActivePlanSubtab: (subtab) => set({ activePlanSubtab: subtab }),
+      setActiveTab: (tab) => set({ activeTab: tab }),
+      setScheduleDay: (day) => set({ scheduleDay: day }),
+      setNotesSegment: (segment) => set({ notesSegment: segment }),
       setActiveParticipantId: (id) => set({ activeParticipantId: id }),
 
       toggleShortlist: (venueId) => {
@@ -118,12 +140,21 @@ export const useTripStore = create<TripStore>()(
           }
         })
         const shortlisted = get().shortlistIds.includes(venueId)
-        get().showToast(shortlisted ? 'Saved to shortlist' : 'Removed from shortlist')
+        get().showToast(shortlisted ? 'Saved' : 'Removed from saved')
       },
 
       setSelectedHubId: (hubId) => set({ selectedHubId: hubId }),
       setLiveMomentKey: (key) => set({ liveMomentKey: key }),
-      setDossierVenueId: (id) => set({ dossierVenueId: id }),
+      setDossierVenueId: (id) => set({ activeSheetVenueId: id, dossierVenueId: id }),
+
+      openVenueSheet: (id, tab = 'overview') =>
+        set({ activeSheetVenueId: id, dossierVenueId: id, activeSheetTab: tab }),
+      closeVenueSheet: () => set({ activeSheetVenueId: null, dossierVenueId: null }),
+      setActiveSheetTab: (tab) => set({ activeSheetTab: tab }),
+
+      openQuickLog: (prefill = null) =>
+        set({ isQuickLogOpen: true, quickLogPrefill: prefill }),
+      closeQuickLog: () => set({ isQuickLogOpen: false, quickLogPrefill: null }),
 
       addLog: (log) => {
         const entry: TastingLog = {
@@ -131,13 +162,17 @@ export const useTripStore = create<TripStore>()(
           id: uid('log'),
           createdAt: new Date().toISOString(),
         }
-        set((state) => ({ tastingLogs: [entry, ...state.tastingLogs] }))
+        set((state) => ({
+          tastingLogs: [entry, ...state.tastingLogs],
+          isQuickLogOpen: false,
+          quickLogPrefill: null,
+        }))
         get().showToast(`Logged ${log.itemName}`)
       },
 
       deleteLog: (id) => {
         set((state) => ({ tastingLogs: state.tastingLogs.filter((l) => l.id !== id) }))
-        get().showToast('Pour removed from journal')
+        get().showToast('Pour removed')
       },
 
       addExpense: (expense) => {
@@ -177,7 +212,7 @@ export const useTripStore = create<TripStore>()(
         set({ toastMessage: message })
         window.setTimeout(() => {
           if (get().toastMessage === message) set({ toastMessage: null })
-        }, 2800)
+        }, 2600)
       },
 
       clearToast: () => set({ toastMessage: null }),
@@ -187,8 +222,9 @@ export const useTripStore = create<TripStore>()(
           const parsed = JSON.parse(json) as Partial<PersistedTripState>
           set({
             participants: parsed.participants ?? get().participants,
-            activeMode: parsed.activeMode ?? get().activeMode,
-            activePlanSubtab: parsed.activePlanSubtab ?? get().activePlanSubtab,
+            activeTab: parsed.activeTab ?? get().activeTab,
+            scheduleDay: parsed.scheduleDay ?? get().scheduleDay,
+            notesSegment: parsed.notesSegment ?? get().notesSegment,
             activeParticipantId: parsed.activeParticipantId ?? get().activeParticipantId,
             shortlistIds: parsed.shortlistIds ?? get().shortlistIds,
             selectedHubId: parsed.selectedHubId ?? get().selectedHubId,
@@ -200,7 +236,7 @@ export const useTripStore = create<TripStore>()(
           get().showToast('Trip data imported')
           return true
         } catch {
-          get().showToast('Could not import JSON — check the file format')
+          get().showToast('Could not import JSON')
           return false
         }
       },
@@ -211,6 +247,9 @@ export const useTripStore = create<TripStore>()(
           participants: state.participants,
           activeMode: state.activeMode,
           activePlanSubtab: state.activePlanSubtab,
+          activeTab: state.activeTab,
+          scheduleDay: state.scheduleDay,
+          notesSegment: state.notesSegment,
           activeParticipantId: state.activeParticipantId,
           shortlistIds: state.shortlistIds,
           selectedHubId: state.selectedHubId,
@@ -219,6 +258,10 @@ export const useTripStore = create<TripStore>()(
           sharedExpenses: state.sharedExpenses,
           memoryNotes: state.memoryNotes,
           dossierVenueId: null,
+          activeSheetVenueId: null,
+          activeSheetTab: 'overview',
+          isQuickLogOpen: false,
+          quickLogPrefill: null,
         }
         return JSON.stringify(payload, null, 2)
       },
@@ -227,9 +270,12 @@ export const useTripStore = create<TripStore>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => safeLocalStorage()),
       partialize: (state) => ({
-        participants: state.participants,
-        activeMode: state.activeMode,
-        activePlanSubtab: state.activePlanSubtab,
+        participants: state.participants.map((p) =>
+          p.id === 'all' ? { ...p, name: 'All Guests' } : p,
+        ),
+        activeTab: state.activeTab,
+        scheduleDay: state.scheduleDay,
+        notesSegment: state.notesSegment,
         activeParticipantId: state.activeParticipantId,
         shortlistIds: state.shortlistIds,
         selectedHubId: state.selectedHubId,
@@ -238,6 +284,19 @@ export const useTripStore = create<TripStore>()(
         sharedExpenses: state.sharedExpenses,
         memoryNotes: state.memoryNotes,
       }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<PersistedTripState>
+        return {
+          ...current,
+          ...p,
+          participants: (p.participants ?? current.participants).map((guest) =>
+            guest.id === 'all' ? { ...guest, name: 'All Guests' } : guest,
+          ),
+          activeTab: p.activeTab ?? current.activeTab,
+          scheduleDay: p.scheduleDay ?? current.scheduleDay,
+          notesSegment: p.notesSegment ?? current.notesSegment,
+        }
+      },
     },
   ),
 )

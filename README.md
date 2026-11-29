@@ -1,14 +1,14 @@
-# Crush & Compass — Santa Ynez Wine Weekend
+# Santa Ynez Wine Weekend
 
-Offline-friendly progressive web companion for the Thanksgiving Weekend Santa Ynez Wine Trip (**Nov 27–29, 2026**).
+iPhone-first companion for the Thanksgiving Weekend Santa Ynez Wine Trip (**Nov 27–29, 2026**).
 
 ## Stack
 
 - Vite + React + TypeScript
-- Tailwind CSS (berry / parchment theme)
+- Tailwind CSS (pinot / slate v2 aesthetic)
 - Zustand (persisted trip state)
 - Leaflet (Esri topo/street hubs)
-- Recharts (wine club matrix)
+- Recharts (horizontal club chart)
 
 ## Develop
 
@@ -24,14 +24,15 @@ npm run build
 npm run preview
 ```
 
-## Grounded research
+## Docs
 
-See [`DOCS_GROUNDED_DATA.md`](./DOCS_GROUNDED_DATA.md) for all 31 venues, wine clubs, AVA notes, and the phased Cursor build plan.
+- [`DOCS_GROUNDED_DATA.md`](./DOCS_GROUNDED_DATA.md) — original 31-venue research + Phases 0–6
+- [`DOCS_V2_REFACTOR_PLAN.md`](./DOCS_V2_REFACTOR_PLAN.md) — iPhone portrait UX redesign Phases 1–5
+- [`reference/santa_ynez_wine_weekend_v2.html`](./reference/santa_ynez_wine_weekend_v2.html) — visual reference
 
-Cursor rules live in [`.cursor/rules/syv-companion.mdc`](./.cursor/rules/syv-companion.mdc) with `alwaysApply: true` (anti-truncation, no `alert()`, safe `localStorage`, Esri Leaflet tiles).
+## Mobile QA targets
 
-Visual reference for Plan/Live/Retro UI polish: [`reference/santa_ynez_harvest_crush.html`](./reference/santa_ynez_harvest_crush.html) — `@`-mention it in Composer when mirroring card copy or spacing.
-
-### Phased rebuild tip (smaller models)
-
-Run **one fresh Agent chat per phase**, `@`-mention only the files listed in Section 4 of `DOCS_GROUNDED_DATA.md`, and pass that phase’s verification gate (`npx tsc --noEmit` / `npm run build`) before Accept All.
+- iPhone SE / mini: `375×812`
+- iPhone 15 Pro: `390×844`
+- Inputs stay at `16px` on mobile (no Safari auto-zoom)
+- Map height `260px` on portrait so hub venues stay above the fold

@@ -1,6 +1,10 @@
 export type LifecycleMode = 'plan' | 'live' | 'retro'
 export type PlanSubtab = 'schedule' | 'directory' | 'terroir' | 'clubs'
 
+export type PrimaryTab = 'schedule' | 'explore' | 'map' | 'notes'
+export type NotesSegment = 'journal' | 'clubs' | 'split'
+export type VenueSheetTab = 'overview' | 'menu' | 'club' | 'story'
+
 export type VenueCategory =
   | 'scheduled-winery'
   | 'estate-winery'
@@ -139,10 +143,19 @@ export interface MemoryNote {
   createdAt: string
 }
 
+export interface QuickLogPrefill {
+  venueId?: string
+  itemName?: string
+  price?: number
+}
+
 export interface PersistedTripState {
   participants: Participant[]
   activeMode: LifecycleMode
   activePlanSubtab: PlanSubtab
+  activeTab: PrimaryTab
+  scheduleDay: string
+  notesSegment: NotesSegment
   activeParticipantId: string
   shortlistIds: string[]
   selectedHubId: string
@@ -151,4 +164,8 @@ export interface PersistedTripState {
   sharedExpenses: SharedExpense[]
   memoryNotes: MemoryNote[]
   dossierVenueId: string | null
+  activeSheetVenueId: string | null
+  activeSheetTab: VenueSheetTab
+  isQuickLogOpen: boolean
+  quickLogPrefill: QuickLogPrefill | null
 }
