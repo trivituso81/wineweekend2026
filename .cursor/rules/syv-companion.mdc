@@ -1,13 +1,16 @@
 ---
-description: Core architecture, UX, and data integrity rules for the Santa Ynez Crush & Compass web app
+description: Core architecture, UX, and data integrity rules for Santa Ynez Wine Weekend v2
 globs: ["src/**/*"]
 alwaysApply: true
 ---
-# Crush & Compass — Cursor Build Rules
+# Santa Ynez Wine Weekend — Cursor Build Rules (v2)
 
-1. **Zero Data Truncation:** Never use `// ... remaining items`, `TODO`, or placeholder records. Write every array item in full.
-2. **Strict TypeScript Fidelity:** Import all types from `src/types/trip.ts`. Never use `any` or invent ad-hoc field names.
-3. **No Native Browser Dialogs:** Never call `window.alert()`, `window.confirm()`, or `window.prompt()`. Always trigger `showToast()` from `useTripStore` or render an in-page modal.
-4. **Safe Storage & Clipboard:** Wrap all `localStorage` reads/writes in `try/catch`. Provide a `document.execCommand('copy')` fallback if `navigator.clipboard` fails.
-5. **Leaflet Map Safety:** Give the Leaflet map container an explicit pixel height (`h-[420px]`), use Esri keyless tiles (`https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}` — note `{z}/{y}/{x}` order!), and call `map.invalidateSize()` inside `useEffect` when switching into Live Mode.
-6. **Grounded Facts Only:** Preserve exact verified addresses, hours, tasting fees, wine club tiers, and logistical flags (Horizon Cellars 11 AM early group booking vs. 12 PM regular open; Plenty on Bell Friday-only dinner; Lucky Penny's May 2026 Los Olivos cottage at 2902 San Marcos Ave; Claire & Zach's Sunday post-11 AM departure).
+1. **Literal Product Name:** Always use `"Santa Ynez Wine Weekend"`. Never reintroduce `"Crush & Compass"` branding in UI copy.
+2. **Zero Data Truncation:** Never use `// ... remaining items`, `TODO`, or placeholder records. Write every array item in full. Do not edit or truncate `src/data/wineries.ts`, `src/data/diningAndDrinks.ts`, or `src/data/avasAndHubs.ts`.
+3. **Strict TypeScript Fidelity:** Import all types from `src/types/trip.ts`. Never use `any` or invent ad-hoc field names.
+4. **No Native Browser Dialogs:** Never call `window.alert()`, `window.confirm()`, or `window.prompt()`. Always trigger `showToast()` from `useTripStore` or render an in-page sheet/modal.
+5. **Safe Storage & Clipboard:** Wrap all `localStorage` reads/writes in `try/catch`. Provide a `document.execCommand('copy')` fallback if `navigator.clipboard` fails.
+6. **iPhone Portrait First (`375px–430px`):** Enforce `16px` mobile inputs (no Safari auto-zoom), `dvh` bottom sheets (`max-h-[88dvh]` / `max-h-[90dvh]`), `>= 40px` tap targets, `viewport-fit=cover` safe-area padding, and zero horizontal page overflow. Prefer stacked mobile cards over sideways-scrolling tables.
+7. **Leaflet Map Safety:** Wrap the map in `relative z-0 isolate`, give it `h-[260px] sm:h-[380px] lg:h-[460px]`, use Esri keyless tiles (`World_Topo_Map` / `World_Street_Map` with `{z}/{y}/{x}` order), and call `map.invalidateSize()` on mount, tab activation, and resize.
+8. **Typography:** Use Inter / system sans only. Never use `font-serif`.
+9. **Grounded Facts Only:** Preserve exact verified addresses, hours, tasting fees, wine club tiers, and logistical flags (Horizon Cellars 11 AM early group booking vs. 12 PM regular open; Plenty on Bell Friday-only dinner; Lucky Penny May 2026 Los Olivos cottage; Claire & Zach Sunday post-11 AM departure).

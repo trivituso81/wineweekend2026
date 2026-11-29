@@ -1,11 +1,11 @@
 {
-  "name": "Crush & Compass — Santa Ynez Wine Weekend",
-  "short_name": "Crush & Compass",
-  "description": "Offline-friendly companion for the Thanksgiving Weekend Santa Ynez Wine Trip, Nov 27–29, 2026.",
+  "name": "Santa Ynez Wine Weekend",
+  "short_name": "Santa Ynez",
+  "description": "iPhone-friendly companion for the Thanksgiving Weekend Santa Ynez Wine Trip, Nov 27–29, 2026.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FCFAF7",
-  "theme_color": "#421225",
+  "background_color": "#F7F8FA",
+  "theme_color": "#FFFFFF",
   "lang": "en-US",
   "icons": [
     {

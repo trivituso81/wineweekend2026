@@ -1,23 +1,33 @@
-import { TopHeader } from './components/layout/TopHeader'
+import { useState } from 'react'
+import { AddGuestModal } from './components/layout/AddGuestModal'
+import { AppHeader } from './components/layout/AppHeader'
+import { MobileBottomNav } from './components/layout/MobileBottomNav'
 import { ToastBanner } from './components/layout/ToastBanner'
-import { VenueDossierModal } from './components/modals/VenueDossierModal'
-import { LiveView } from './components/live/LiveView'
-import { PlanView } from './components/plan/PlanView'
-import { RetroView } from './components/retro/RetroView'
+import { ExploreTab } from './components/explore/ExploreTab'
+import { MapTab } from './components/map/MapTab'
+import { NotesAndClubsTab } from './components/notes/NotesAndClubsTab'
+import { QuickLogModal } from './components/overlays/QuickLogModal'
+import { VenueSheet } from './components/overlays/VenueSheet'
+import { ScheduleTab } from './components/schedule/ScheduleTab'
 import { useTripStore } from './store/useTripStore'
 
 export default function App() {
-  const activeMode = useTripStore((s) => s.activeMode)
+  const activeTab = useTripStore((s) => s.activeTab)
+  const [guestOpen, setGuestOpen] = useState(false)
 
   return (
-    <div className="min-h-svh">
-      <TopHeader />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        {activeMode === 'plan' && <PlanView />}
-        {activeMode === 'live' && <LiveView />}
-        {activeMode === 'retro' && <RetroView />}
+    <div className="flex min-h-svh flex-col">
+      <AppHeader onAddGuest={() => setGuestOpen(true)} />
+      <main className="main-safe-pb mx-auto w-full max-w-6xl flex-1 px-3.5 pt-4 sm:px-6 sm:pt-5 md:pb-8">
+        {activeTab === 'schedule' && <ScheduleTab />}
+        {activeTab === 'explore' && <ExploreTab />}
+        {activeTab === 'map' && <MapTab />}
+        {activeTab === 'notes' && <NotesAndClubsTab />}
       </main>
-      <VenueDossierModal />
+      <MobileBottomNav />
+      <VenueSheet />
+      <QuickLogModal />
+      <AddGuestModal open={guestOpen} onClose={() => setGuestOpen(false)} />
       <ToastBanner />
     </div>
   )

@@ -23,50 +23,48 @@ export function AddGuestModal({ open, onClose }: AddGuestModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-[900] flex items-end justify-center bg-berry-950/45 p-4 sm:items-center">
-      <button type="button" className="absolute inset-0 cursor-default" aria-label="Close" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-2xl border border-parchment-200 bg-parchment-50 p-5 shadow-xl">
+    <div className="fixed inset-0 z-[55] flex items-end justify-center bg-slate-950/40 sm:items-center sm:p-6">
+      <button type="button" className="absolute inset-0" aria-label="Close" onClick={onClose} />
+      <div className="safe-bottom-sheet relative w-full max-w-md rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-2xl">
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-serif text-xl font-semibold text-berry-900">Add Guest</h2>
-            <p className="mt-1 text-sm text-berry-700/80">Partners or family joining the weekend.</p>
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">Add Guest</h2>
+            <p className="mt-1 text-sm text-slate-500">Partners or family joining the weekend.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-berry-700 hover:bg-parchment-100"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-
-        <label className="block text-sm font-medium text-berry-900">
+        <label className="block text-sm font-semibold text-slate-800">
           Name
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-parchment-200 bg-white px-3 py-3 text-base outline-none ring-berry-500 focus:ring-2"
+            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 outline-none ring-pinot-500 focus:bg-white focus:ring-2"
             placeholder="Guest name"
             autoFocus
           />
         </label>
-
-        <label className="mt-4 flex min-h-11 items-center gap-3 text-sm text-berry-800">
+        <label className="mt-4 flex min-h-11 items-center gap-3 text-sm text-slate-700">
           <input
             type="checkbox"
             checked={leavesEarlySun}
             onChange={(e) => setLeavesEarlySun(e.target.checked)}
-            className="h-5 w-5 rounded border-parchment-300 text-berry-700"
+            className="h-5 w-5 rounded border-slate-300 text-pinot-800"
           />
           Leaves early Sunday (after Grassini)
         </label>
-
         <div className="mt-5 flex gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 flex-1 rounded-xl border border-parchment-200 bg-white px-4 text-sm font-medium text-berry-800"
+            className="min-h-11 flex-1 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700"
           >
             Cancel
           </button>
@@ -74,7 +72,7 @@ export function AddGuestModal({ open, onClose }: AddGuestModalProps) {
             type="button"
             onClick={submit}
             disabled={!name.trim()}
-            className="min-h-11 flex-1 rounded-xl bg-berry-800 px-4 text-sm font-semibold text-white disabled:opacity-40"
+            className="min-h-11 flex-1 rounded-xl bg-pinot-800 px-4 text-sm font-semibold text-white disabled:opacity-40"
           >
             Add Guest
           </button>
