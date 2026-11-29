@@ -1,0 +1,13 @@
+---
+description: Core architecture, UX, and data integrity rules for the Santa Ynez Crush & Compass web app
+globs: ["src/**/*"]
+alwaysApply: true
+---
+# Crush & Compass — Cursor Build Rules
+
+1. **Zero Data Truncation:** Never use `// ... remaining items`, `TODO`, or placeholder records. Write every array item in full.
+2. **Strict TypeScript Fidelity:** Import all types from `src/types/trip.ts`. Never use `any` or invent ad-hoc field names.
+3. **No Native Browser Dialogs:** Never call `window.alert()`, `window.confirm()`, or `window.prompt()`. Always trigger `showToast()` from `useTripStore` or render an in-page modal.
+4. **Safe Storage & Clipboard:** Wrap all `localStorage` reads/writes in `try/catch`. Provide a `document.execCommand('copy')` fallback if `navigator.clipboard` fails.
+5. **Leaflet Map Safety:** Give the Leaflet map container an explicit pixel height (`h-[420px]`), use Esri keyless tiles (`https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}` — note `{z}/{y}/{x}` order!), and call `map.invalidateSize()` inside `useEffect` when switching into Live Mode.
+6. **Grounded Facts Only:** Preserve exact verified addresses, hours, tasting fees, wine club tiers, and logistical flags (Horizon Cellars 11 AM early group booking vs. 12 PM regular open; Plenty on Bell Friday-only dinner; Lucky Penny's May 2026 Los Olivos cottage at 2902 San Marcos Ave; Claire & Zach's Sunday post-11 AM departure).
