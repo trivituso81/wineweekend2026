@@ -27,3 +27,11 @@ npm run preview
 ## Grounded research
 
 See [`DOCS_GROUNDED_DATA.md`](./DOCS_GROUNDED_DATA.md) for all 31 venues, wine clubs, AVA notes, and the phased Cursor build plan.
+
+Cursor rules live in [`.cursor/rules/syv-companion.mdc`](./.cursor/rules/syv-companion.mdc) with `alwaysApply: true` (anti-truncation, no `alert()`, safe `localStorage`, Esri Leaflet tiles).
+
+Visual reference for Plan/Live/Retro UI polish: [`reference/santa_ynez_harvest_crush.html`](./reference/santa_ynez_harvest_crush.html) — `@`-mention it in Composer when mirroring card copy or spacing.
+
+### Phased rebuild tip (smaller models)
+
+Run **one fresh Agent chat per phase**, `@`-mention only the files listed in Section 4 of `DOCS_GROUNDED_DATA.md`, and pass that phase’s verification gate (`npx tsc --noEmit` / `npm run build`) before Accept All.
