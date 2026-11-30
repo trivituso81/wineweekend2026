@@ -5,9 +5,10 @@ export default {
     extend: {
       colors: {
         pinot: {
-          50: '#FFF1F2',
-          100: '#FFE4E6',
-          200: '#FECDD3',
+          50: '#FFF1F3',
+          100: '#FFE4E8',
+          200: '#FECDD6',
+          300: '#FDA4B4',
           500: '#F43F5E',
           600: '#E11D48',
           700: '#BE123C',
@@ -15,16 +16,14 @@ export default {
           900: '#881337',
           950: '#4C0519',
         },
+        obsidian: {
+          900: '#181114',
+          800: '#261A1F',
+        },
       },
       fontFamily: {
-        sans: [
-          'Inter',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          '"Segoe UI"',
-          'Roboto',
-          'sans-serif',
-        ],
+        display: ['"Cormorant Garamond"', 'Didot', '"Hoefler Text"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
     },
   },

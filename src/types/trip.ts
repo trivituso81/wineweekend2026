@@ -109,7 +109,7 @@ export interface Participant {
   id: string
   name: string
   leavesEarlySun: boolean
-  role: 'group' | 'guest'
+  role: 'group' | 'guest' | 'organizer'
 }
 
 export interface TastingLog {
@@ -157,6 +157,7 @@ export interface PersistedTripState {
   scheduleDay: string
   notesSegment: NotesSegment
   activeParticipantId: string
+  totalGroupHeadcount: number
   shortlistIds: string[]
   selectedHubId: string
   liveMomentKey: string
@@ -167,5 +168,6 @@ export interface PersistedTripState {
   activeSheetVenueId: string | null
   activeSheetTab: VenueSheetTab
   isQuickLogOpen: boolean
+  isGuestRosterOpen: boolean
   quickLogPrefill: QuickLogPrefill | null
 }

@@ -56,13 +56,14 @@ export interface SettlementLine {
 export function splitExpenses(
   expenses: SharedExpense[],
   participants: Participant[],
+  totalGroupHeadcount = 0,
 ): SettlementLine[] {
-  const guests = participants.filter((p) => p.role === 'guest')
-  if (guests.length === 0) return []
+  const named = participants.filter((p) => p.role === 'guest' || p.role === 'organizer')
+  if (named.length === 0) return []
 
   const paid = new Map<string, number>()
   const share = new Map<string, number>()
-  for (const guest of guests) {
+  for (const guest of named) {
     paid.set(guest.id, 0)
     share.set(guest.id, 0)
   }
@@ -70,16 +71,22 @@ export function splitExpenses(
   for (const expense of expenses) {
     paid.set(expense.payerId, (paid.get(expense.payerId) ?? 0) + expense.amount)
     const splitAmong = expense.sundayPm
-      ? guests.filter((g) => !g.leavesEarlySun)
-      : guests
+      ? named.filter((g) => !g.leavesEarlySun)
+      : named
     if (splitAmong.length === 0) continue
-    const each = expense.amount / splitAmong.length
+    const divisor = Math.max(
+      splitAmong.length,
+      expense.sundayPm
+        ? Math.max(1, totalGroupHeadcount - named.filter((g) => g.leavesEarlySun).length)
+        : totalGroupHeadcount,
+    )
+    const each = expense.amount / divisor
     for (const guest of splitAmong) {
       share.set(guest.id, (share.get(guest.id) ?? 0) + each)
     }
   }
 
-  return guests.map((guest) => {
+  return named.map((guest) => {
     const paidAmt = paid.get(guest.id) ?? 0
     const shareAmt = share.get(guest.id) ?? 0
     return {

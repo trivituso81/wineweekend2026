@@ -16,16 +16,23 @@ export function NotesAndClubsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+      <div>
+        <h2 className="font-display text-3xl font-bold tracking-tight text-obsidian-900 sm:text-4xl">
+          Notes &amp; Clubs
+        </h2>
+        <p className="mt-1 text-sm text-stone-600">Journal, club math, and settling the weekend tabs.</p>
+      </div>
+
+      <div className="grid w-full grid-cols-3 gap-1 rounded-full bg-white/80 p-1 shadow-sm">
         {SEGMENTS.map((seg) => (
           <button
             key={seg.id}
             type="button"
             onClick={() => setNotesSegment(seg.id)}
-            className={`min-h-[40px] rounded-lg px-1 text-[11px] font-semibold sm:text-xs ${
+            className={`min-h-[40px] rounded-full px-1 text-[11px] font-semibold sm:text-xs ${
               notesSegment === seg.id
-                ? 'bg-white text-pinot-800 shadow-sm'
-                : 'text-slate-600'
+                ? 'bg-obsidian-900 text-white shadow-sm'
+                : 'text-stone-600'
             }`}
           >
             <span className="sm:hidden">{seg.short}</span>

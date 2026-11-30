@@ -9,14 +9,14 @@ export function ToastBanner() {
 
   return (
     <div
-      className="fixed bottom-24 left-1/2 z-[60] flex max-w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-2 rounded-2xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm text-white shadow-lg md:bottom-6"
+      className="fixed bottom-28 left-1/2 z-[60] flex max-w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-obsidian-900/95 px-4 py-3 text-sm text-white shadow-xl backdrop-blur-xl md:bottom-6"
       role="status"
     >
       <span className="flex-1">{toastMessage}</span>
       <button
         type="button"
         onClick={clearToast}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/80"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white/80"
         aria-label="Dismiss"
       >
         <X className="h-4 w-4" />

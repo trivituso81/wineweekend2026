@@ -20,10 +20,18 @@ export function LiveGuideBar() {
   const venue = getVenueById(moment.venueId)
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-slate-900 text-white shadow-sm">
+    <section className="rounded-[22px] bg-gradient-to-r from-[#181114] via-[#2B131D] to-[#181114] text-white shadow-lg">
       <div className="p-3.5 sm:p-4">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-pinot-200">Live Guide</p>
-        <h3 className="mt-1 text-sm font-semibold leading-snug sm:text-base">{moment.headline}</h3>
+        <div className="flex items-center gap-2">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          </span>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-pinot-200">Up Next</p>
+        </div>
+        <h3 className="mt-2 font-display text-2xl font-semibold leading-snug sm:text-[28px]">
+          {moment.headline}
+        </h3>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           {venue && (
@@ -31,7 +39,7 @@ export function LiveGuideBar() {
               href={googleMapsDirectionsUrl(venue.address)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold"
+              className="glass-pill-light inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold"
             >
               <Navigation className="h-3.5 w-3.5" />
               Directions
@@ -40,7 +48,7 @@ export function LiveGuideBar() {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl bg-pinot-700 px-3 text-xs font-semibold"
+            className="btn-pinot-luxe inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full px-3 text-xs font-semibold"
           >
             Arrival Checklist
             <ChevronDown className={`h-3.5 w-3.5 transition ${expanded ? 'rotate-180' : ''}`} />
@@ -52,15 +60,15 @@ export function LiveGuideBar() {
             <select
               value={moment.key}
               onChange={(e) => setLiveMomentKey(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border-0 bg-white/10 px-3 text-xs font-medium text-white outline-none"
+              className="min-h-[42px] w-full rounded-2xl border-0 bg-white/10 px-3 text-xs font-medium text-white outline-none"
             >
               {LIVE_MOMENTS.map((m) => (
-                <option key={m.key} value={m.key} className="text-slate-900">
+                <option key={m.key} value={m.key} className="text-obsidian-900">
                   {m.headline}
                 </option>
               ))}
             </select>
-            {venue && <p className="text-xs text-white/75">{venue.hours}</p>}
+            {venue && <p className="text-xs text-white/70">{venue.hours}</p>}
             <p className="text-xs font-semibold text-pinot-200">Up next: {moment.nextLabel}</p>
             <ul className="space-y-1.5 text-xs text-white/85">
               {moment.checklist.slice(0, 3).map((item) => (
@@ -77,7 +85,7 @@ export function LiveGuideBar() {
                     href={appleMapsDirectionsUrl(venue.address)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold"
+                    className="glass-pill-light inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold"
                   >
                     <Apple className="h-3.5 w-3.5" />
                     Apple Maps
@@ -88,7 +96,7 @@ export function LiveGuideBar() {
                       const ok = await copyTextWithFallback(venue.address)
                       showToast(ok ? 'Address copied' : 'Copy failed')
                     }}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold"
+                    className="glass-pill-light inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     Copy Address
@@ -96,14 +104,14 @@ export function LiveGuideBar() {
                   <button
                     type="button"
                     onClick={() => openVenueSheet(venue.id)}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold"
+                    className="glass-pill-light inline-flex min-h-[42px] items-center justify-center rounded-full px-3 text-xs font-semibold"
                   >
                     Place Details &amp; Wines
                   </button>
                   <button
                     type="button"
                     onClick={() => openQuickLog({ venueId: venue.id })}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-pinot-800 px-3 text-xs font-semibold"
+                    className="btn-pinot-luxe inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold"
                   >
                     <Wine className="h-3.5 w-3.5" />
                     Log Pour Here

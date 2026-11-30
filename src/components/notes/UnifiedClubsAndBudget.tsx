@@ -80,12 +80,12 @@ export function UnifiedClubsAndBudget() {
       <section className="surface-card p-4">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold tracking-tight text-slate-900">Personal budget</h3>
-            <p className="mt-0.5 text-xs text-slate-500">Viewing as {participant.name}</p>
+            <h3 className="font-display text-2xl font-bold tracking-tight text-obsidian-900">Personal budget</h3>
+            <p className="mt-0.5 text-xs text-stone-500">Viewing as {participant.name}</p>
           </div>
           <span className="text-2xl font-bold tabular-nums text-pinot-800">{formatCurrency(total)}</span>
         </div>
-        <label className="mt-3 flex min-h-11 items-center gap-3 text-sm text-slate-700">
+        <label className="mt-3 flex min-h-11 items-center gap-3 text-sm text-stone-700">
           <input
             type="checkbox"
             checked={excludeSundayPm}
@@ -104,8 +104,8 @@ export function UnifiedClubsAndBudget() {
 
       {venue && club && calc && (
         <section className="surface-card p-4">
-          <h3 className="text-base font-bold tracking-tight text-slate-900">Wine Club ROI</h3>
-          <label className="mt-3 block text-xs font-semibold text-slate-700">
+          <h3 className="font-display text-2xl font-bold tracking-tight text-obsidian-900">Wine Club ROI</h3>
+          <label className="mt-3 block text-xs font-semibold text-stone-700">
             Winery
             <select
               value={venue.id}
@@ -120,7 +120,7 @@ export function UnifiedClubsAndBudget() {
             </select>
           </label>
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <label className="text-[11px] font-semibold text-slate-600">
+            <label className="text-[11px] font-semibold text-stone-600">
               Visits / Yr
               <input
                 type="number"
@@ -130,7 +130,7 @@ export function UnifiedClubsAndBudget() {
                 className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-2 tabular-nums"
               />
             </label>
-            <label className="text-[11px] font-semibold text-slate-600">
+            <label className="text-[11px] font-semibold text-stone-600">
               Party Size
               <input
                 type="number"
@@ -140,7 +140,7 @@ export function UnifiedClubsAndBudget() {
                 className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-2 tabular-nums"
               />
             </label>
-            <label className="text-[11px] font-semibold text-slate-600">
+            <label className="text-[11px] font-semibold text-stone-600">
               Wine $ / Yr
               <input
                 type="number"
@@ -174,7 +174,7 @@ export function UnifiedClubsAndBudget() {
       )}
 
       <section className="surface-card p-4">
-        <h3 className="text-base font-bold tracking-tight text-slate-900">Club entry annual spend</h3>
+        <h3 className="font-display text-2xl font-bold tracking-tight text-obsidian-900">Club entry annual spend</h3>
         <div className="mt-3 h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 4 }}>
@@ -192,7 +192,7 @@ export function UnifiedClubsAndBudget() {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-base font-bold tracking-tight text-slate-900">17-winery club matrix</h3>
+        <h3 className="font-display text-2xl font-bold tracking-tight text-obsidian-900">17-winery club matrix</h3>
 
         {/* Mobile stacked cards */}
         <div className="space-y-3 md:hidden">
@@ -202,15 +202,15 @@ export function UnifiedClubsAndBudget() {
             return (
               <article key={v.id} className="surface-card p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="font-semibold text-slate-900">{v.name}</h4>
+                  <h4 className="font-semibold text-stone-900">{v.name}</h4>
                   <span className="shrink-0 text-sm font-bold tabular-nums text-pinot-800">
                     {formatCurrency(c.entryAnnualCost)}/yr
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-stone-500">
                   Max {c.maxDiscountPct}% off · {c.compGuests} comp guests · {c.shipmentsPerYear}x/yr
                 </p>
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="mt-2 text-xs text-stone-600">
                   Top tier: {top.name} · {top.cost}
                 </p>
                 <a
@@ -229,7 +229,7 @@ export function UnifiedClubsAndBudget() {
         {/* Desktop table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-stone-500">
               <tr>
                 <th className="px-3 py-3 font-semibold">Winery</th>
                 <th className="px-3 py-3 font-semibold">Entry / yr</th>
@@ -244,11 +244,11 @@ export function UnifiedClubsAndBudget() {
                 const top = c.tiers[c.tiers.length - 1]
                 return (
                   <tr key={v.id} className="border-t border-slate-200">
-                    <td className="px-3 py-3 font-medium text-slate-900">{v.name}</td>
+                    <td className="px-3 py-3 font-medium text-stone-900">{v.name}</td>
                     <td className="px-3 py-3 tabular-nums">{formatCurrency(c.entryAnnualCost)}</td>
                     <td className="px-3 py-3 tabular-nums">{c.maxDiscountPct}%</td>
                     <td className="px-3 py-3 tabular-nums">{c.compGuests}</td>
-                    <td className="px-3 py-3 text-slate-600">
+                    <td className="px-3 py-3 text-stone-600">
                       {top.name} · {top.cost}
                     </td>
                   </tr>
@@ -274,7 +274,7 @@ function Slider({
   max: number
 }) {
   return (
-    <label className="block text-sm text-slate-800">
+    <label className="block text-sm text-stone-800">
       <span className="flex items-center justify-between gap-2">
         <span className="font-medium">{label}</span>
         <span className="font-semibold tabular-nums text-pinot-800">{formatCurrency(value)}</span>
@@ -303,8 +303,8 @@ function MiniStat({
 }) {
   return (
     <div className={`rounded-xl border p-3 ${good ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900">{value}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">{label}</p>
+      <p className="mt-0.5 text-sm font-bold tabular-nums text-stone-900">{value}</p>
     </div>
   )
 }
