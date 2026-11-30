@@ -16,9 +16,12 @@ export function SplitAndRecapView() {
   const exportTripState = useTripStore((s) => s.exportTripState)
   const importTripState = useTripStore((s) => s.importTripState)
   const showToast = useTripStore((s) => s.showToast)
+  const openGuestRoster = useTripStore((s) => s.openGuestRoster)
+  const totalGroupHeadcount = useTripStore((s) => s.totalGroupHeadcount)
+  const setTotalGroupHeadcount = useTripStore((s) => s.setTotalGroupHeadcount)
   const participant = useActiveParticipant()
 
-  const guests = participants.filter((p) => p.role === 'guest')
+  const guests = participants.filter((p) => p.role === 'guest' || p.role === 'organizer')
   const [desc, setDesc] = useState('')
   const [amount, setAmount] = useState(0)
   const [payerId, setPayerId] = useState(guests[0]?.id ?? '')
@@ -27,8 +30,8 @@ export function SplitAndRecapView() {
   const fileRef = useRef<HTMLInputElement>(null)
 
   const settlements = useMemo(
-    () => splitExpenses(sharedExpenses, participants),
-    [sharedExpenses, participants],
+    () => splitExpenses(sharedExpenses, participants, totalGroupHeadcount),
+    [sharedExpenses, participants, totalGroupHeadcount],
   )
 
   const copyRecap = async () => {
@@ -59,20 +62,54 @@ export function SplitAndRecapView() {
   return (
     <div className="space-y-5">
       <section className="surface-card p-4">
-        <h3 className="text-base font-bold tracking-tight text-slate-900">Expense splitter</h3>
-        <p className="mt-1 text-xs text-slate-500">Sunday PM opt-out for Claire &amp; Zach.</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 className="font-display text-2xl font-bold tracking-tight text-obsidian-900">
+              Expense splitter
+            </h3>
+            <p className="mt-1 text-xs text-stone-500">
+              Splits across {totalGroupHeadcount} total guests · Sunday PM excludes early leavers.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTotalGroupHeadcount(totalGroupHeadcount - 1)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-lg font-semibold"
+            >
+              −
+            </button>
+            <span className="font-display min-w-[2rem] text-center text-3xl font-bold tabular-nums text-obsidian-900">
+              {totalGroupHeadcount}
+            </span>
+            <button
+              type="button"
+              onClick={() => setTotalGroupHeadcount(totalGroupHeadcount + 1)}
+              className="btn-pinot-luxe inline-flex h-10 w-10 items-center justify-center rounded-full text-lg font-semibold"
+            >
+              +
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={openGuestRoster}
+          className="mt-3 inline-flex min-h-[40px] items-center rounded-full border border-stone-200 bg-white px-3.5 text-xs font-semibold text-obsidian-900"
+        >
+          + Add Rest of Group
+        </button>
 
-        <label className="mt-3 block text-sm font-semibold text-slate-800">
+        <label className="mt-4 block text-sm font-semibold text-obsidian-900">
           Description
           <input
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
             placeholder="Bob's Well Bread pastry box"
-            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3"
+            className="mt-1.5 min-h-[44px] w-full rounded-2xl border border-stone-200 bg-white px-3"
           />
         </label>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <label className="text-sm font-semibold text-slate-800">
+          <label className="text-sm font-semibold text-stone-800">
             Amount
             <input
               type="number"
@@ -80,15 +117,15 @@ export function SplitAndRecapView() {
               step={0.01}
               value={amount || ''}
               onChange={(e) => setAmount(Number(e.target.value))}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 tabular-nums"
+              className="mt-1.5 min-h-[44px] w-full rounded-2xl border border-stone-200 bg-white px-3 tabular-nums"
             />
           </label>
-          <label className="text-sm font-semibold text-slate-800">
+          <label className="text-sm font-semibold text-stone-800">
             Paid by
             <select
               value={payerId}
               onChange={(e) => setPayerId(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
+              className="mt-1.5 min-h-[44px] w-full rounded-2xl border border-stone-200 bg-white px-3 text-sm"
             >
               {guests.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -98,7 +135,7 @@ export function SplitAndRecapView() {
             </select>
           </label>
         </div>
-        <label className="mt-3 flex min-h-11 items-center gap-3 text-sm text-slate-700">
+        <label className="mt-3 flex min-h-11 items-center gap-3 text-sm text-stone-700">
           <input
             type="checkbox"
             checked={sundayPm}
@@ -117,7 +154,7 @@ export function SplitAndRecapView() {
             setSundayPm(false)
           }}
           disabled={!desc.trim() || amount <= 0}
-          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-pinot-800 px-4 text-sm font-semibold text-white disabled:opacity-40"
+          className="btn-pinot-luxe mt-3 inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold text-white disabled:opacity-40"
         >
           Add shared bill
         </button>
@@ -128,11 +165,11 @@ export function SplitAndRecapView() {
             return (
               <div
                 key={expense.id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"
+                className="flex items-start justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3"
               >
                 <div>
-                  <p className="font-semibold text-slate-900">{expense.desc}</p>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="font-semibold text-stone-900">{expense.desc}</p>
+                  <p className="mt-1 text-sm text-stone-600">
                     {formatCurrencyExact(expense.amount)} · {payer?.name}
                     {expense.sundayPm ? ' · Sunday PM' : ''}
                   </p>
@@ -140,7 +177,7 @@ export function SplitAndRecapView() {
                 <button
                   type="button"
                   onClick={() => deleteExpense(expense.id)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-stone-500"
                   aria-label="Delete"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -151,13 +188,13 @@ export function SplitAndRecapView() {
         </div>
 
         <div className="mt-4 rounded-xl bg-slate-50 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
             Net settlement
           </p>
           <div className="mt-3 space-y-2">
             {settlements.map((line) => (
               <div key={line.participantId} className="flex items-center justify-between text-sm">
-                <span className="font-medium text-slate-900">{line.name}</span>
+                <span className="font-medium text-stone-900">{line.name}</span>
                 <span
                   className={`font-semibold tabular-nums ${
                     line.net >= 0 ? 'text-emerald-700' : 'text-pinot-800'
@@ -174,13 +211,13 @@ export function SplitAndRecapView() {
       </section>
 
       <section className="surface-card p-4">
-        <h3 className="text-base font-bold tracking-tight text-slate-900">Memory wall</h3>
+        <h3 className="text-base font-bold tracking-tight text-stone-900">Memory wall</h3>
         <textarea
           value={memory}
           onChange={(e) => setMemory(e.target.value)}
           rows={3}
           placeholder="Weekend highlight…"
-          className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"
+          className="mt-3 w-full rounded-2xl border border-stone-200 bg-white px-3 py-2"
         />
         <button
           type="button"
@@ -189,7 +226,7 @@ export function SplitAndRecapView() {
             setMemory('')
           }}
           disabled={!memory.trim()}
-          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-pinot-800 px-4 text-sm font-semibold text-white disabled:opacity-40"
+          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl btn-pinot-luxe px-4 text-sm font-semibold text-white disabled:opacity-40"
         >
           Save memory
         </button>
@@ -199,16 +236,16 @@ export function SplitAndRecapView() {
             return (
               <div
                 key={note.id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"
+                className="flex items-start justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3"
               >
                 <div>
-                  <p className="text-sm text-slate-900">“{note.text}”</p>
-                  <p className="mt-1 text-xs font-medium text-slate-500">— {author}</p>
+                  <p className="text-sm text-stone-900">“{note.text}”</p>
+                  <p className="mt-1 text-xs font-medium text-stone-500">— {author}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => deleteMemory(note.id)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-stone-500"
                   aria-label="Delete"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -220,7 +257,7 @@ export function SplitAndRecapView() {
       </section>
 
       <section className="surface-card p-4">
-        <h3 className="text-base font-bold tracking-tight text-slate-900">Sync &amp; share</h3>
+        <h3 className="text-base font-bold tracking-tight text-stone-900">Sync &amp; share</h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <button
             type="button"
@@ -242,7 +279,7 @@ export function SplitAndRecapView() {
               URL.revokeObjectURL(url)
               showToast('Trip JSON exported')
             }}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-stone-800"
           >
             <Download className="h-4 w-4" />
             Export JSON
@@ -250,7 +287,7 @@ export function SplitAndRecapView() {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-stone-800"
           >
             <Upload className="h-4 w-4" />
             Import

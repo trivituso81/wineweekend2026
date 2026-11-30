@@ -14,14 +14,14 @@ import type {
   VenueSheetTab,
 } from '../types/trip'
 
-const STORAGE_KEY = 'syv_crush_compass_v1'
+const STORAGE_KEY = 'syv_wine_weekend_v2'
 
 const DEFAULT_PARTICIPANTS: Participant[] = [
   { id: 'all', name: 'All Guests', leavesEarlySun: false, role: 'group' },
-  { id: 'claire', name: 'Claire', leavesEarlySun: true, role: 'guest' },
-  { id: 'zach', name: 'Zach', leavesEarlySun: true, role: 'guest' },
-  { id: 'debi', name: 'Debi', leavesEarlySun: false, role: 'guest' },
-  { id: 'mara', name: 'Mara', leavesEarlySun: false, role: 'guest' },
+  { id: 'claire', name: 'Claire', leavesEarlySun: true, role: 'organizer' },
+  { id: 'zach', name: 'Zach', leavesEarlySun: true, role: 'organizer' },
+  { id: 'debi', name: 'Debi', leavesEarlySun: false, role: 'organizer' },
+  { id: 'mara', name: 'Mara', leavesEarlySun: false, role: 'organizer' },
 ]
 
 function safeLocalStorage() {
@@ -57,12 +57,14 @@ function uid(prefix: string): string {
 interface TripStore extends PersistedTripState {
   toastMessage: string | null
   addParticipant: (name: string, leavesEarlySun: boolean) => void
+  addGuestsBulk: (commaSeparatedNames: string, leavesEarlySun: boolean) => void
   setActiveMode: (mode: LifecycleMode) => void
   setActivePlanSubtab: (subtab: PlanSubtab) => void
   setActiveTab: (tab: PrimaryTab) => void
   setScheduleDay: (day: string) => void
   setNotesSegment: (segment: NotesSegment) => void
   setActiveParticipantId: (id: string) => void
+  setTotalGroupHeadcount: (n: number) => void
   toggleShortlist: (venueId: string) => void
   setSelectedHubId: (hubId: string) => void
   setLiveMomentKey: (key: string) => void
@@ -72,6 +74,8 @@ interface TripStore extends PersistedTripState {
   setActiveSheetTab: (tab: VenueSheetTab) => void
   openQuickLog: (prefill?: QuickLogPrefill | null) => void
   closeQuickLog: () => void
+  openGuestRoster: () => void
+  closeGuestRoster: () => void
   addLog: (log: Omit<TastingLog, 'id' | 'createdAt'>) => void
   deleteLog: (id: string) => void
   addExpense: (expense: Omit<SharedExpense, 'id' | 'createdAt'>) => void
@@ -94,6 +98,7 @@ export const useTripStore = create<TripStore>()(
       scheduleDay: 'Fri 11/27',
       notesSegment: 'journal',
       activeParticipantId: 'all',
+      totalGroupHeadcount: 8,
       shortlistIds: [],
       selectedHubId: 'los_olivos',
       liveMomentKey: 'fri-morning',
@@ -104,6 +109,7 @@ export const useTripStore = create<TripStore>()(
       activeSheetVenueId: null,
       activeSheetTab: 'overview',
       isQuickLogOpen: false,
+      isGuestRosterOpen: false,
       quickLogPrefill: null,
       toastMessage: null,
 
@@ -119,8 +125,52 @@ export const useTripStore = create<TripStore>()(
         set((state) => ({
           participants: [...state.participants, participant],
           activeParticipantId: participant.id,
+          totalGroupHeadcount: Math.max(
+            state.totalGroupHeadcount,
+            state.participants.filter((p) => p.id !== 'all').length + 1,
+          ),
         }))
         get().showToast(`Added ${trimmed}`)
+      },
+
+      addGuestsBulk: (commaSeparatedNames, leavesEarlySun) => {
+        const names = commaSeparatedNames
+          .split(/[,;\n]+/)
+          .map((n) => n.trim())
+          .filter(Boolean)
+        if (names.length === 0) return
+        const existing = new Set(
+          get()
+            .participants.filter((p) => p.id !== 'all')
+            .map((p) => p.name.toLowerCase()),
+        )
+        const added: Participant[] = []
+        for (const name of names) {
+          if (existing.has(name.toLowerCase())) continue
+          existing.add(name.toLowerCase())
+          added.push({
+            id: uid('guest'),
+            name,
+            leavesEarlySun,
+            role: 'guest',
+          })
+        }
+        if (added.length === 0) {
+          get().showToast('No new names to add')
+          return
+        }
+        set((state) => {
+          const participants = [...state.participants, ...added]
+          return {
+            participants,
+            totalGroupHeadcount: Math.max(
+              state.totalGroupHeadcount,
+              participants.filter((p) => p.id !== 'all').length,
+            ),
+            activeParticipantId: added[0]?.id ?? state.activeParticipantId,
+          }
+        })
+        get().showToast(`Added ${added.length} guest${added.length === 1 ? '' : 's'}`)
       },
 
       setActiveMode: (mode) => set({ activeMode: mode }),
@@ -128,7 +178,14 @@ export const useTripStore = create<TripStore>()(
       setActiveTab: (tab) => set({ activeTab: tab }),
       setScheduleDay: (day) => set({ scheduleDay: day }),
       setNotesSegment: (segment) => set({ notesSegment: segment }),
-      setActiveParticipantId: (id) => set({ activeParticipantId: id }),
+      setActiveParticipantId: (id) => {
+        if (id === '__add__') {
+          set({ isGuestRosterOpen: true })
+          return
+        }
+        set({ activeParticipantId: id })
+      },
+      setTotalGroupHeadcount: (n) => set({ totalGroupHeadcount: Math.max(2, Math.min(40, n)) }),
 
       toggleShortlist: (venueId) => {
         set((state) => {
@@ -152,9 +209,10 @@ export const useTripStore = create<TripStore>()(
       closeVenueSheet: () => set({ activeSheetVenueId: null, dossierVenueId: null }),
       setActiveSheetTab: (tab) => set({ activeSheetTab: tab }),
 
-      openQuickLog: (prefill = null) =>
-        set({ isQuickLogOpen: true, quickLogPrefill: prefill }),
+      openQuickLog: (prefill = null) => set({ isQuickLogOpen: true, quickLogPrefill: prefill }),
       closeQuickLog: () => set({ isQuickLogOpen: false, quickLogPrefill: null }),
+      openGuestRoster: () => set({ isGuestRosterOpen: true }),
+      closeGuestRoster: () => set({ isGuestRosterOpen: false }),
 
       addLog: (log) => {
         const entry: TastingLog = {
@@ -226,6 +284,7 @@ export const useTripStore = create<TripStore>()(
             scheduleDay: parsed.scheduleDay ?? get().scheduleDay,
             notesSegment: parsed.notesSegment ?? get().notesSegment,
             activeParticipantId: parsed.activeParticipantId ?? get().activeParticipantId,
+            totalGroupHeadcount: parsed.totalGroupHeadcount ?? get().totalGroupHeadcount,
             shortlistIds: parsed.shortlistIds ?? get().shortlistIds,
             selectedHubId: parsed.selectedHubId ?? get().selectedHubId,
             liveMomentKey: parsed.liveMomentKey ?? get().liveMomentKey,
@@ -251,6 +310,7 @@ export const useTripStore = create<TripStore>()(
           scheduleDay: state.scheduleDay,
           notesSegment: state.notesSegment,
           activeParticipantId: state.activeParticipantId,
+          totalGroupHeadcount: state.totalGroupHeadcount,
           shortlistIds: state.shortlistIds,
           selectedHubId: state.selectedHubId,
           liveMomentKey: state.liveMomentKey,
@@ -261,6 +321,7 @@ export const useTripStore = create<TripStore>()(
           activeSheetVenueId: null,
           activeSheetTab: 'overview',
           isQuickLogOpen: false,
+          isGuestRosterOpen: false,
           quickLogPrefill: null,
         }
         return JSON.stringify(payload, null, 2)
@@ -277,6 +338,7 @@ export const useTripStore = create<TripStore>()(
         scheduleDay: state.scheduleDay,
         notesSegment: state.notesSegment,
         activeParticipantId: state.activeParticipantId,
+        totalGroupHeadcount: state.totalGroupHeadcount,
         shortlistIds: state.shortlistIds,
         selectedHubId: state.selectedHubId,
         liveMomentKey: state.liveMomentKey,
@@ -289,12 +351,14 @@ export const useTripStore = create<TripStore>()(
         return {
           ...current,
           ...p,
-          participants: (p.participants ?? current.participants).map((guest) =>
-            guest.id === 'all' ? { ...guest, name: 'All Guests' } : guest,
-          ),
-          activeTab: p.activeTab ?? current.activeTab,
-          scheduleDay: p.scheduleDay ?? current.scheduleDay,
-          notesSegment: p.notesSegment ?? current.notesSegment,
+          participants: (p.participants ?? current.participants).map((guest) => {
+            if (guest.id === 'all') return { ...guest, name: 'All Guests', role: 'group' as const }
+            if (['claire', 'zach', 'debi', 'mara'].includes(guest.id)) {
+              return { ...guest, role: 'organizer' as const }
+            }
+            return guest
+          }),
+          totalGroupHeadcount: p.totalGroupHeadcount ?? current.totalGroupHeadcount,
         }
       },
     },

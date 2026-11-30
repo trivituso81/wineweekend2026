@@ -105,6 +105,13 @@ export function MapTab() {
 
   return (
     <div className="space-y-3">
+      <div>
+        <h2 className="font-display text-3xl font-bold tracking-tight text-obsidian-900 sm:text-4xl">
+          Valley Map
+        </h2>
+        <p className="mt-1 text-sm text-stone-600">Eight verified hubs across Santa Barbara wine country.</p>
+      </div>
+
       <div className="no-scrollbar -mx-3.5 flex gap-2 overflow-x-auto px-3.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {ROUTE_FILTERS.map((f) => (
           <button
@@ -112,7 +119,7 @@ export function MapTab() {
             type="button"
             onClick={() => setRouteFilter(f.id)}
             className={`min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold ${
-              routeFilter === f.id ? 'bg-pinot-800 text-white' : 'bg-slate-100 text-slate-700'
+              routeFilter === f.id ? 'bg-obsidian-900 text-white' : 'bg-white/90 text-stone-700 shadow-sm'
             }`}
           >
             {f.label}
@@ -125,7 +132,7 @@ export function MapTab() {
           type="button"
           onClick={() => setBasemap('topo')}
           className={`min-h-[38px] rounded-full px-3 text-xs font-semibold ${
-            basemap === 'topo' ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white'
+            basemap === 'topo' ? 'bg-obsidian-900 text-white' : 'border border-stone-200 bg-white'
           }`}
         >
           Topo Terrain
@@ -134,14 +141,14 @@ export function MapTab() {
           type="button"
           onClick={() => setBasemap('street')}
           className={`min-h-[38px] rounded-full px-3 text-xs font-semibold ${
-            basemap === 'street' ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white'
+            basemap === 'street' ? 'bg-obsidian-900 text-white' : 'border border-stone-200 bg-white'
           }`}
         >
           Street Map
         </button>
       </div>
 
-      <div className="relative z-0 isolate overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+      <div className="relative z-0 isolate overflow-hidden rounded-[24px] border border-stone-900/10 shadow-lg">
         <div id="valleyMap" ref={mapRef} className="h-[260px] w-full sm:h-[380px] lg:h-[460px]" />
       </div>
 
@@ -151,10 +158,10 @@ export function MapTab() {
             <span className="rounded-md bg-pinot-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-pinot-800">
               Hub {selectedHub?.num ?? '—'}
             </span>
-            <h3 className="mt-2 text-base font-bold tracking-tight text-slate-900">
+            <h3 className="font-display mt-2 text-2xl font-bold tracking-tight text-obsidian-900">
               {selectedHub?.name ?? 'Select a hub'}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">{selectedHub?.summary}</p>
+            <p className="mt-1 text-xs leading-relaxed text-stone-500">{selectedHub?.summary}</p>
           </div>
         </div>
         <div className="mt-3 max-h-[320px] space-y-2 overflow-y-auto">

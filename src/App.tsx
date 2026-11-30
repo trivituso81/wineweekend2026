@@ -1,7 +1,6 @@
-import { useState } from 'react'
-import { AddGuestModal } from './components/layout/AddGuestModal'
+import { FloatingMobileDock } from './components/layout/FloatingMobileDock'
 import { AppHeader } from './components/layout/AppHeader'
-import { MobileBottomNav } from './components/layout/MobileBottomNav'
+import { GuestRosterSheet } from './components/layout/GuestRosterSheet'
 import { ToastBanner } from './components/layout/ToastBanner'
 import { ExploreTab } from './components/explore/ExploreTab'
 import { MapTab } from './components/map/MapTab'
@@ -13,21 +12,20 @@ import { useTripStore } from './store/useTripStore'
 
 export default function App() {
   const activeTab = useTripStore((s) => s.activeTab)
-  const [guestOpen, setGuestOpen] = useState(false)
 
   return (
     <div className="flex min-h-svh flex-col">
-      <AppHeader onAddGuest={() => setGuestOpen(true)} />
-      <main className="main-safe-pb mx-auto w-full max-w-6xl flex-1 px-3.5 pt-4 sm:px-6 sm:pt-5 md:pb-8">
+      <AppHeader />
+      <main className="main-safe-pb mx-auto w-full max-w-6xl flex-1 px-3.5 pt-4 sm:px-6 sm:pt-6">
         {activeTab === 'schedule' && <ScheduleTab />}
         {activeTab === 'explore' && <ExploreTab />}
         {activeTab === 'map' && <MapTab />}
         {activeTab === 'notes' && <NotesAndClubsTab />}
       </main>
-      <MobileBottomNav />
+      <FloatingMobileDock />
       <VenueSheet />
       <QuickLogModal />
-      <AddGuestModal open={guestOpen} onClose={() => setGuestOpen(false)} />
+      <GuestRosterSheet />
       <ToastBanner />
     </div>
   )

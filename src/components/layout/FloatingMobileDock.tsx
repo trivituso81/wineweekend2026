@@ -9,14 +9,14 @@ const TABS: { id: PrimaryTab; label: string; icon: typeof CalendarDays }[] = [
   { id: 'notes', label: 'Notes', icon: BookOpen },
 ]
 
-export function MobileBottomNav() {
+export function FloatingMobileDock() {
   const activeTab = useTripStore((s) => s.activeTab)
   const setActiveTab = useTripStore((s) => s.setActiveTab)
   const tastingLogs = useTripStore((s) => s.tastingLogs)
 
   return (
-    <nav className="safe-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden">
-      <div className="grid grid-cols-4 gap-1 px-2 pt-1.5">
+    <nav className="safe-floating-dock fixed inset-x-3.5 z-40 md:hidden">
+      <div className="grid grid-cols-4 gap-1 rounded-full border border-white/15 bg-[#181114]/90 p-1.5 shadow-2xl backdrop-blur-2xl">
         {TABS.map((tab) => {
           const active = activeTab === tab.id
           const Icon = tab.icon
@@ -25,14 +25,14 @@ export function MobileBottomNav() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-semibold transition ${
-                active ? 'bg-pinot-50/60 text-pinot-800' : 'text-slate-500'
+              className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition ${
+                active ? 'bg-white/15 text-white' : 'text-white/55'
               }`}
             >
               <span className="relative">
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4.5 w-4.5 h-[18px] w-[18px]" />
                 {tab.id === 'notes' && tastingLogs.length > 0 && (
-                  <span className="absolute -right-2 -top-1 rounded-full bg-pinot-800 px-1 text-[9px] font-bold text-white tabular-nums">
+                  <span className="absolute -right-2 -top-1 rounded-full bg-pinot-600 px-1 text-[9px] font-bold text-white tabular-nums">
                     {tastingLogs.length}
                   </span>
                 )}

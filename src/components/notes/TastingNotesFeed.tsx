@@ -60,7 +60,7 @@ export function TastingNotesFeed() {
 
       <div className="space-y-3">
         {scoped.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-stone-500">
             No pours yet. Tap Log a Wine or Dish.
           </p>
         )}
@@ -68,11 +68,11 @@ export function TastingNotesFeed() {
           <article key={log.id} className="surface-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
                   {log.venueName}
                 </p>
-                <h3 className="mt-1 font-semibold text-slate-900">{log.itemName}</h3>
-                <p className="mt-1 text-sm text-slate-600">
+                <h3 className="mt-1 font-semibold text-stone-900">{log.itemName}</h3>
+                <p className="mt-1 text-sm text-stone-600">
                   {'★'.repeat(log.rating)}
                   {'☆'.repeat(5 - log.rating)}
                   {log.price > 0 ? ` · $${log.price}` : ''}
@@ -89,12 +89,12 @@ export function TastingNotesFeed() {
                     ))}
                   </div>
                 )}
-                {log.note && <p className="mt-2 text-sm text-slate-600">{log.note}</p>}
+                {log.note && <p className="mt-2 text-sm text-stone-600">{log.note}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => deleteLog(log.id)}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-stone-500"
                 aria-label="Delete"
               >
                 <Trash2 className="h-4 w-4" />
@@ -110,10 +110,10 @@ export function TastingNotesFeed() {
 function Kpi({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="surface-card p-3.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{label}</p>
       <p
-        className={`mt-0.5 text-xl font-bold tabular-nums sm:text-2xl ${
-          accent ? 'text-pinot-800' : 'text-slate-900'
+        className={`mt-0.5 font-display text-3xl font-bold tabular-nums ${
+          accent ? 'text-pinot-800' : 'text-stone-900'
         }`}
       >
         {value}
